@@ -54,3 +54,14 @@ Automatic partial previews select the latest nonempty completed interval bounded
 Metadata recovery rejects empty or invalid immutable published URIs with `METADATA_URI_MISSING` / `METADATA_URI_INVALID`. Such launches remain failed, with retries disabled; no JSON or successful metadata read is fabricated. Transient gateway failures retain retries. Decoder errors log a safe error code, signature and slot; truncated/unknown data remains a gap. The IDL coder is shared between notifications rather than reconstructed per notification.
 
 A selected partial interval can be short and can exclude many observations outside its stated bounds. Its result must not be described as complete coverage from collector startup. Missing source metadata is a real blocker for strict publication under the existing completeness requirement.
+
+### Verified truncated-log recovery
+
+A bounded RPC transaction check now distinguishes incomplete notification logs from missing creations. It validates the requested signature, slot, transaction version and success, loaded addresses, complete top-level/inner instruction lists, official instruction discriminators, and Anchor's documented event-CPI envelope. Unknown layouts remain unresolved. A gap is resolved only after proving there was no creation, or after every creation instruction has a corresponding decoded CPI CreateEvent, instruction fields/creator verify, and all recovered launches are saved. Old unverified gaps are not cleared.
+
+Recovery uses at most 30 lookups per minute and 1,000 per UTC day by default. Attempts count in Postgres so the daily limit survives restarts. These requests consume provider credits. Budget exhaustion, failed lookups, incomplete transaction data, and persistence errors preserve unresolved gaps. Optional operator settings (names only):
+
+- `DECODE_RECOVERY_DAILY_LIMIT`
+- `DECODE_RECOVERY_PER_MINUTE`
+
+Protocol source: https://solana.com/docs/programs/anchor-events
