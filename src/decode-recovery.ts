@@ -23,7 +23,6 @@ export function inspectCreationInstructions(tx:Record<string,any>,slot:number,si
   if(!definition)return refuse('UNKNOWN_PUMP_INSTRUCTION');
   if(['create','create_v2'].includes(definition.name)){hasCreation=true;creationInstructions++;}
  }
- if(!pumpInstructions)refuse('PUMP_INSTRUCTION_NOT_FOUND');
  return{hasCreation,instructionCount:instructions.length,pumpInstructions,creationInstructions};
 }
 function budget(value:string|undefined,fallback:number){const n=Number(value??fallback);return Number.isSafeInteger(n)&&n>=0?n:fallback;}

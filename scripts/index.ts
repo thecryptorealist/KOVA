@@ -29,5 +29,5 @@ async function once(selected:'strict'|'partial',completed=false){
  }catch(error){log('index_failed',{mode:selected,code:errorCode(error),reason:error instanceof Error&&error.message.startsWith('Refused:')?error.message:undefined});return false;}
 }
 if(watch){
- for(;;){const published=await once(mode,mode==='partial');if(mode==='strict'&&!published)await once('partial',true);await sleep(900000);}
+ for(;;){const published=await once(mode,mode==='partial');const preview=mode==='strict'&&!published?await once('partial',true):published;const delay=published||preview?900000:60000;log('index_next_attempt',{seconds:delay/1000});await sleep(delay);}
 }else{const ok=await once(mode,args.includes('--completed'));if(!ok)process.exitCode=1;await pool.end();}

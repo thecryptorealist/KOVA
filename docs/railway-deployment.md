@@ -65,3 +65,5 @@ Recovery uses at most 30 lookups per minute and 1,000 per UTC day by default. At
 - `DECODE_RECOVERY_PER_MINUTE`
 
 Protocol source: https://solana.com/docs/programs/anchor-events
+
+When neither strict nor partial publication succeeds, the index worker retries after one minute; successful publications retain the 15-minute schedule. Gateway cooldowns postpone metadata work without consuming fetch attempts or downgrading successful rows. Complete transactions that mention the pump account without invoking it can be verified as non-creations; missing/incomplete instruction data is still refused.
