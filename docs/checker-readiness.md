@@ -17,3 +17,9 @@ A stale collector failure was found overwriting recovered metadata. The failure 
 Expanded verified preview: all 63 launches in 2026-11-17T10:41:12.204Z through 2026-11-17T10:45:27.481Z have successful metadata. Coverage is 255.277 seconds; 43 shared index entries; hash `d7e1946879078e447328d9468c051f7dab68c717228bbbf2f8bd8b80b4e3650f`. Reproduction matched. API, browser comparison, and newly downloaded receipt matched this hash. JUSSY COIN / $JUSSY returned three matching launches and one distinct creator.
 
 Partial start boundaries are now excluded by their exact gap record ID. PostgreSQL retains sub-millisecond timestamps that JavaScript Date truncates; previously the start marker could be incorrectly counted as a later unresolved gap. Other gap IDs remain blocking, including strict mode, which never excludes a boundary.
+
+## Pipeline recovery — 8 December 2026
+
+The automatic selector now finds the latest completed interval, not an indefinitely blocked startup prefix. Unread cohorts and gaps are barriers: no unread record or gap is included inside the selected interval. The exact selected bounds appear on every result, and the UI states that observations outside them are excluded. This leaves strict mode, full metadata validation, normalization, and comparison unchanged.
+
+The first persistent blocker was an empty on-chain metadata URI, confirmed by the stored observation; 11 of the first 70 launches had empty URIs. These cannot be fetched and remain failed rather than becoming fabricated successes. Empty/invalid URI retries stop; transient errors continue retrying.

@@ -1,7 +1,7 @@
 import{retryRead}from'../src/read-retry.js';
 import{mkdir,writeFile,rename}from'node:fs/promises';
 import{build}from'../src/index-builder.js';
-import{completedPartialEnd}from'../src/index-frontier.js';
+import{completedPartialWindow}from'../src/completed-window.js';
 import{pool,log,sleep,errorCode}from'../src/db.js';
 const args=process.argv.slice(2),watch=args.includes('--watch'),verify=args.includes('--verify');
 const mode=args.includes('--partial')?'partial':'strict';
@@ -17,14 +17,15 @@ async function once(selected:'strict'|'partial',completed=false){
    log('index_verified',{reproducible:true,contentHash:fresh.contentHash});return true;
   }
   const requestedEnd=flag('--end');
-  const end=requestedEnd?new Date(requestedEnd).toISOString():selected==='partial'&&completed?await retryRead(()=>completedPartialEnd()):new Date(selected==='partial'?Date.now():Math.floor(Date.now()/900000)*900000).toISOString();
+  const automatic=selected==='partial'&&completed&&!requestedEnd?await retryRead(()=>completedPartialWindow()):undefined;
+  const end=requestedEnd?new Date(requestedEnd).toISOString():automatic?.end??new Date(selected==='partial'?Date.now():Math.floor(Date.now()/900000)*900000).toISOString();
   const builtAt=new Date().toISOString();
-  const index=await retryRead(()=>build(end,builtAt,pool,'core',selected,flag('--start')));
+  const index=await retryRead(()=>build(end,builtAt,pool,'core',selected,flag('--start')??automatic?.start));
   await mkdir('data',{recursive:true});const file=selected==='partial'?'data/index.partial.json':'data/index.json';
   await writeFile(file+'.tmp',JSON.stringify(index));
   await pool.query('INSERT INTO core.index_builds(window_start,window_end,status,content_hash,artifact) VALUES($1,$2,$3,$4,$5)',[index.metadata.windowStart,index.metadata.windowEnd,selected==='partial'?'preview':'published',index.contentHash,index]);
   await rename(file+'.tmp',file);
-  log(selected==='partial'?'partial_index_preview':'index_published',{hash:index.contentHash,coverage:index.metadata,entries:index.metadata.entryCount});return true;
+  log(selected==='partial'?'partial_index_preview':'index_published',{hash:index.contentHash,coverage:index.metadata,entries:index.metadata.entryCount,...(automatic?{selection:automatic.selection,includedLaunches:automatic.launches}:{})});return true;
  }catch(error){log('index_failed',{mode:selected,code:errorCode(error),reason:error instanceof Error&&error.message.startsWith('Refused:')?error.message:undefined});return false;}
 }
 if(watch){
