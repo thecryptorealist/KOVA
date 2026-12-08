@@ -46,3 +46,7 @@ The service definitions are not activated merely by pushing them to GitHub. Insp
 Strict publication also checks the latest collector session/restart boundary, including a restart after the rounded publication end. An abandoned older session and a new heartbeat cannot establish coverage across an outage. After a restart, strict publication must wait for a full eligible day; partial previews remain explicit.
 
 Metadata persistence locks the launch row before writing hashes. If retention already removed that launch, both metadata paths skip it without inserting orphan hashes, counting a success, or retrying a permanent foreign-key failure. This fixes the observed `23503` retry loop during recovery after the outage.
+
+## Index recovery — 8 December 2026
+
+Automatic partial previews stop at the earlier of the first unread launch or the first unresolved gap, excluding the gap timestamp. They do not resolve gaps, skip unread launches, or claim full-day coverage. Strict publication remains unchanged. Missing-index responses expose `INDEX_NOT_READY`, publication requirements, and an explicit partial-index URL/coverage when a preview exists; a preview is never returned as strict data.
