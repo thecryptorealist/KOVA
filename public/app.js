@@ -46,3 +46,6 @@ document.querySelector('#menu').onclick=()=>{const open=document.body.classList.
 document.addEventListener('animationend',event=>{if(event.animationName==='hands-meet-left'||event.animationName==='hands-meet-right')event.target.classList.add('hand-arrived');});
 
 document.addEventListener('error',event=>{if(event.target instanceof HTMLImageElement&&event.target.classList.contains('token-logo'))event.target.remove();},true);
+
+async function copyContractAddress(){const address=document.querySelector('#kova-contract')?.textContent.trim();if(!address)return;try{await navigator.clipboard.writeText(address);toast('Contract address copied');}catch{toast('Could not copy. Select and copy the address directly.');}}
+document.querySelector('#copy-contract')?.addEventListener('click',copyContractAddress);

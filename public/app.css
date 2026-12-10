@@ -202,3 +202,6 @@ main:has(#launch-table) td .address{display:block;min-width:140px;max-width:250p
 .api-test main{margin:0 auto}.api-test .api-test-header{flex-wrap:wrap}
 
 .sidebar-bottom{display:flex;align-items:center;gap:8px}.sidebar-bottom .kova-social{white-space:nowrap}.footer-social{font-family:var(--mono);white-space:nowrap;color:var(--ink)}.footer-social:hover{text-decoration:underline}.disclaimer{flex-wrap:wrap}
+
+.contract-banner{max-width:1240px;margin:0 auto 12px;padding:14px 18px;border:1px solid var(--line);border-radius:10px;background:#0b0b0b;display:flex;align-items:center;justify-content:center;gap:18px}.contract-banner>.mono{color:var(--muted);font-size:9px;white-space:nowrap}.contract-banner>a{font:12px/1.6 var(--mono);color:var(--ink);overflow-wrap:anywhere;min-width:0;user-select:all}.contract-banner>a:hover{text-decoration:underline}.contract-banner>.button{flex-shrink:0;padding:8px 13px}
+@media(max-width:1320px){.contract-banner{margin-left:40px;margin-right:40px}}@media(max-width:1000px){.contract-banner{margin-left:25px;margin-right:25px}}@media(max-width:760px){.contract-banner{margin:0 20px 12px;display:grid;grid-template-columns:minmax(0,1fr) auto;gap:9px 12px;padding:12px 14px}.contract-banner>.mono{grid-column:1/-1}.contract-banner>a{font-size:10px}.contract-banner>.button{font-size:9px;padding:8px 10px}}
